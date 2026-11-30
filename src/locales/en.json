@@ -52,7 +52,8 @@
     "heading": "About",
     "p1": "I'm Hassaan, a full-stack developer. I take products from an empty repository to something people use every day: the interface, the API, the database and the release.",
     "p2": "Most of my recent work is for dental professionals: the DentMent platform on the web, its companion app on iOS and Android, and the Emilia Dental Studio website. Staying close to one field means less time learning the domain and more time shipping for it.",
-    "p3": "It started with curiosity about how websites work under the hood. Today that curiosity is a MERN and React Native practice that covers every layer, from the first wireframe to the store listing."
+    "p3": "It started with curiosity about how websites work under the hood. Today that curiosity is a MERN and React Native practice that covers every layer, from the first wireframe to the store listing.",
+    "searchLabel": "A recording of a browser searching for"
   },
   "contact": {
     "heading": "Have a practice, product or role in mind?",

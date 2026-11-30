@@ -12,6 +12,8 @@ export const sceneState = {
   activeProject: 0,
   /** 0..1 progress through the active project's block, drives screen recordings */
   projectProgress: 0,
+  /** 0..1 progress through the about section, drives the search recording */
+  aboutProgress: 0,
   /** index into capabilities[] currently pulled out of the stack */
   activeSkill: 0,
   /** normalised pointer, -1..1 */

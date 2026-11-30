@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { sceneState } from "./sceneState";
 import { roundedRect } from "./geometry";
-import { getTexture, isReady, allScreenPaths, firstBrowserIndex, phoneIndex } from "./textures";
+import { getTexture, isReady, allScreenPaths, firstBrowserIndex, phoneIndex, SEARCH_KEY, updateSearchTexture } from "./textures";
 import { projects, capabilities } from "../data/profile";
 
 /* ------------------------------------------------------------------ poses */
@@ -41,8 +41,8 @@ const SKILLS: Frame = {
   stack: P([0.2, 0.05, 0.3], [0.46, -0.62, 0], 1.12),
 };
 const ABOUT: Frame = {
-  browser: P([0.7, 0.9, -1.7], [0.04, -0.45, 0], 0.9),
-  phone: P([0.35, -0.25, 1.0], [0.03, 0.28, -0.04], 1.15),
+  browser: P([0.1, 0.05, 0.5], [0.02, -0.24, 0], 1.08),
+  phone: P([7, -6, -5], [0.1, -0.5, 0.2], 0.6),
   stack: STACK_AWAY,
 };
 const CONTACT: Frame = {
@@ -163,12 +163,14 @@ function BrowserSlab({ groupRef }: { groupRef: React.RefObject<THREE.Group> }) {
   const pick = () => {
     const p = projects[sceneState.activeProject];
     if (inWork() && p?.device === "browser") return p.scroll ?? p.screen;
+    if (Math.round(sceneState.stage) === 3) return SEARCH_KEY;
     return projects[firstBrowserIndex].screen;
   };
 
   // Each tall capture scrolls inside the screen as the visitor scrolls that project's block.
   const scrolled = useRef<Record<string, number>>({});
   useFrame((_, dt) => {
+    if (Math.round(sceneState.stage) === 3) updateSearchTexture(sceneState.aboutProgress);
     projects.forEach((p, i) => {
       if (!p.scroll) return;
       const tex = getTexture(p.scroll, p.title);

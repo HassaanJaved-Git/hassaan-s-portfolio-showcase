@@ -1,10 +1,32 @@
 import * as THREE from "three";
 import { projects } from "../data/profile";
+import { drawSearchFrame, siteImage, SEARCH_W, SEARCH_H } from "../lib/searchRecording";
+
+/** Key for the live-drawn search recording shown in the about section. */
+export const SEARCH_KEY = "live:search";
+let search: { tex: THREE.CanvasTexture; ctx: CanvasRenderingContext2D; last: number } | null = null;
+
+/** Redraws the search recording for scroll progress p (cheap no-op when nothing changed). */
+export function updateSearchTexture(p: number) {
+  if (!search) {
+    const canvas = document.createElement("canvas");
+    canvas.width = SEARCH_W;
+    canvas.height = SEARCH_H;
+    const tex = prepare(new THREE.CanvasTexture(canvas));
+    search = { tex, ctx: canvas.getContext("2d")!, last: -1 };
+    siteImage(() => search && (search.last = -1));
+  }
+  if (Math.abs(p - search.last) < 0.0015) return search.tex;
+  search.last = p;
+  drawSearchFrame(search.ctx, p, siteImage());
+  search.tex.needsUpdate = true;
+  return search.tex;
+}
 
 const loader = new THREE.TextureLoader();
 const cache = new Map<string, THREE.Texture>();
 
-function prepare(tex: THREE.Texture) {
+function prepare<T extends THREE.Texture>(tex: T): T {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
   tex.generateMipmaps = true;
@@ -33,6 +55,7 @@ function drawFallback(tex: THREE.Texture, title: string) {
 
 /** Cached texture for any screen image path. */
 export function getTexture(path: string, title = ""): THREE.Texture {
+  if (path === SEARCH_KEY) return updateSearchTexture(search?.last ?? 0);
   const hit = cache.get(path);
   if (hit) return hit;
   const tex: THREE.Texture = prepare(loader.load(path, undefined, undefined, () => drawFallback(tex, title)));
