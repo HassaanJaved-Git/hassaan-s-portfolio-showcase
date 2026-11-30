@@ -1,153 +1,129 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { FileText, Menu, X } from "lucide-react";
-import { NavLink } from "./NavLink";
-import { useLanguage, availableLanguages } from "../i18n";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ArrowDownToLine, Menu, X } from "lucide-react";
+import { t, useLanguage, availableLanguages, languageNames } from "../i18n";
+import { profile } from "../data/profile";
+import { cn } from "@/lib/utils";
 
-// nav label texts are hardcoded per requirement
-const navLinks = [
-  { label: "Home", to: "/" },
-  { label: "About", to: "/about" },
-  { label: "Skills", to: "/skills" },
-  { label: "Projects", to: "/projects" },
-  { label: "Contact", to: "/contact" },
+const links = [
+  { key: "nav.work", to: "/projects" },
+  { key: "nav.skills", to: "/skills" },
+  { key: "nav.about", to: "/about" },
+  { key: "nav.contact", to: "/contact" },
 ];
+
+function LanguageSwitch({ className }: { className?: string }) {
+  const { language, setLanguage } = useLanguage();
+  return (
+    <div role="group" aria-label={t("nav.language")} className={cn("flex rounded-full border border-fg/15 p-0.5", className)}>
+      {availableLanguages.map((l) => (
+        <button
+          key={l}
+          type="button"
+          onClick={() => setLanguage(l)}
+          aria-pressed={language === l}
+          className={cn(
+            "h-8 rounded-full px-3 text-[0.8rem] font-semibold transition-colors duration-200",
+            language === l ? "bg-fg text-ground" : "text-fg-soft hover:text-fg",
+          )}
+        >
+          {languageNames[l]}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { language: lang, setLanguage } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  useLanguage();
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
 
   return (
-    <motion.nav
-      initial={{ y: -80 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled || menuOpen ? "bg-background/80 backdrop-blur-md border-b border-border" : ""
-      }`}
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-500",
+        scrolled || open ? "bg-ground/90 shadow-[0_1px_0_hsl(var(--fg)/0.08)] backdrop-blur-md" : "",
+      )}
     >
-      <div className="section-container flex items-center justify-between h-16">
-        <NavLink
-          to="/"
-          className="font-mono text-sm font-semibold text-primary tracking-wider"
-        >
-          {"<Hassaan Javed />"}
-        </NavLink>
+      <nav className="shell flex h-16 items-center justify-between lg:h-20" aria-label="Primary">
+        <Link to="/" className="text-[1.05rem] font-extrabold tracking-[-0.02em] text-fg">
+          Hassaan Javed
+        </Link>
 
-        {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link, i) => (
-            <motion.div
-              key={link.to}
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 * i + 0.3 }}
-            >
-              <NavLink
-                to={link.to}
-                className="font-mono text-xs text-muted-foreground hover:text-primary transition-colors duration-200"
-                activeClassName="text-primary"
-              >
-                <span className="text-primary mr-1">0{i + 1}.</span>
-                {link.label}
-              </NavLink>
-            </motion.div>
-          ))}
-          <a
-            href="/Hassaan_Javed_MERN_Stack.pdf"
-            download="Hassaan_Javed_MERN_Stack.pdf"
-            className="font-mono text-xs border border-primary text-primary px-4 py-2 rounded hover:bg-primary/10 transition-colors duration-200 flex items-center gap-1"
-          >
-            <FileText size={13} />
-            Download CV
-          </a>
-          {/* language selector */}
-          <select
-            value={lang}
-            onChange={(e) => {
-              const newLang = e.target.value as typeof lang;
-              setLanguage(newLang);
-            }}
-            className="ml-4 font-mono text-xs border border-primary text-primary px-2 py-1 rounded bg-background/20"
-          >
-            {availableLanguages.map((l) => (
-              <option key={l} value={l}>
-                {l.toUpperCase()}
-              </option>
+        <div className="hidden items-center gap-8 md:flex">
+          <ul className="flex items-center gap-7">
+            {links.map((l) => (
+              <li key={l.to}>
+                <Link
+                  to={l.to}
+                  className={cn(
+                    "link-ink text-[0.95rem] font-medium",
+                    pathname === l.to ? "text-curing" : "text-fg",
+                  )}
+                >
+                  {t(l.key)}
+                </Link>
+              </li>
             ))}
-          </select>
+          </ul>
+          <LanguageSwitch />
+          <a href={profile.cv} download className="btn-quiet h-10 px-4 text-[0.88rem]">
+            <ArrowDownToLine size={16} strokeWidth={2.2} aria-hidden />
+            {t("nav.cv")}
+          </a>
         </div>
 
-        {/* Mobile hamburger button */}
         <button
-          className="md:hidden text-primary p-2"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-label="Toggle menu"
+          type="button"
+          className="flex h-11 items-center gap-2 rounded-full px-3 text-[0.95rem] font-semibold text-fg md:hidden"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
         >
-          {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
+          {open ? t("nav.close") : t("nav.menu")}
         </button>
-      </div>
+      </nav>
 
-      {/* Mobile dropdown menu */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: "easeInOut" }}
-            className="md:hidden overflow-hidden bg-background/95 backdrop-blur-md border-b border-border"
-          >
-            <div className="section-container flex flex-col gap-4 py-6">
-              {navLinks.map((link, i) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  className="font-mono text-sm text-muted-foreground hover:text-primary transition-colors duration-200"
-                  activeClassName="text-primary"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <span className="text-primary mr-1">0{i + 1}.</span>
-                  {link.label}
-                </NavLink>
-              ))}
-              <a
-                href="/Hassaan_Javed_MERN_Stack.pdf"
-                download="Hassaan_Javed_MERN_Stack.pdf"
-                className="font-mono text-sm border border-primary text-primary px-4 py-2 rounded hover:bg-primary/10 transition-colors duration-200 flex items-center gap-1 w-fit"
-                onClick={() => setMenuOpen(false)}
-              >
-                <FileText size={14} />
-                Download CV
-              </a>
-              <select
-                value={lang}
-                onChange={(e) => {
-                  const newLang = e.target.value as typeof lang;
-                  setLanguage(newLang);
-                  setMenuOpen(false);
-                }}
-                className="font-mono text-sm border border-primary text-primary px-2 py-1 rounded bg-background/20 w-fit"
-              >
-                {availableLanguages.map((l) => (
-                  <option key={l} value={l}>
-                    {l.toUpperCase()}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.nav>
+      {open && (
+        <div id="mobile-menu" className="h-[calc(100svh-4rem)] overflow-y-auto bg-ground md:hidden">
+          <ul className="shell flex flex-col pt-6">
+            {links.map((l) => (
+              <li key={l.to} className="border-b border-fg/10">
+                <Link to={l.to} className="heading block py-5 text-[2.4rem] text-fg">
+                  {t(l.key)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="shell mt-8 flex flex-wrap items-center gap-4">
+            <a href={profile.cv} download className="btn-primary">
+              <ArrowDownToLine size={18} aria-hidden />
+              {t("hero.cv")}
+            </a>
+            <LanguageSwitch />
+          </div>
+        </div>
+      )}
+    </header>
   );
 };
 

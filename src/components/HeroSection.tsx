@@ -1,86 +1,72 @@
-import { motion } from "framer-motion";
-import { Github, Linkedin, Mail } from "lucide-react";
+import { useRef } from "react";
+import { ArrowDown, ArrowDownToLine } from "lucide-react";
 import { t, useLanguage } from "../i18n";
-import { Link } from "react-router-dom";
+import { profile } from "../data/profile";
+import { gsap, useGSAP } from "@/lib/gsap";
+import { sceneState } from "../three/sceneState";
 
 const HeroSection = () => {
-  const { language } = useLanguage();
+  useLanguage();
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      // A page opened in a background tab gets no animation frames: show content at once.
+      if (document.visibilityState === "hidden" || sceneState.reducedMotion) {
+        sceneState.intro = 1;
+        return;
+      }
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+        tl.from("[data-line]", { yPercent: 110, duration: 1.3, stagger: 0.09 }, 0.15)
+          .to(sceneState, { intro: 1, duration: 2.2, ease: "expo.out" }, 0.25)
+          .from("[data-fade]", { opacity: 0, y: 18, filter: "blur(6px)", duration: 1, stagger: 0.08 }, 0.55);
+      });
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        sceneState.intro = 1;
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
   return (
-    <section className="min-h-screen flex items-center relative" id="hero">
-      <div className="section-container py-32">
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.5 }}
-          className="font-mono text-sm text-primary mb-5"
-        >
-          {t("hero.intro")}
-        </motion.p>
+    <section ref={root} id="top" data-stage="0" className="relative flex min-h-[100svh] flex-col">
+      <div className="shell flex flex-1 flex-col justify-end pb-14 pt-[46svh] md:justify-center md:pb-0 md:pt-24">
+        <div className="max-w-[34rem] md:max-w-[38%]">
+          <h1 className="display text-[clamp(3.4rem,8.4vw,6rem)] text-fg">
+            <span className="block overflow-hidden pb-[0.06em]">
+              <span data-line className="block">Hassaan</span>
+            </span>
+            <span className="block overflow-hidden pb-[0.06em]">
+              <span data-line className="block">Javed</span>
+            </span>
+          </h1>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.75, duration: 0.5 }}
-          className="text-5xl md:text-7xl font-bold text-foreground mb-3 leading-tight"
-        >
-          {t("hero.heading1")}
-        </motion.h1>
+          <p data-fade className="mt-6 text-[clamp(1.15rem,1.7vw,1.45rem)] font-semibold leading-snug tracking-[-0.01em] text-fg">
+            {t("hero.role")}
+          </p>
+          <p data-fade className="mt-3 max-w-[34ch] text-[1.06rem] leading-relaxed text-fg-soft">
+            {t("hero.line")}
+          </p>
 
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.9, duration: 0.5 }}
-          className="text-4xl md:text-6xl font-bold text-muted-foreground mb-8 leading-tight"
-        >
-          {t("hero.heading2")}
-        </motion.h2>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.05, duration: 0.5 }}
-          className="text-muted-foreground max-w-lg text-lg mb-12 leading-relaxed"
-        >
-          {t("hero.paragraph")}        
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2, duration: 0.5 }}
-          className="flex items-center gap-5"
-        >
-          <Link
-            to="/projects"
-            className="font-mono text-sm border border-primary text-primary px-8 py-3 rounded hover:bg-primary/10 transition-colors duration-200"
-          >
-            {t("hero.viewWork")}
-          </Link>
-          <div className="flex items-center gap-4 ml-4">
-            <a
-              href="https://github.com/HassaanJaved-Git"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors duration-200"
-            >
-              <Github size={20} />
+          <div data-fade className="mt-9 flex flex-wrap items-center gap-3">
+            <a href="#work" className="btn-primary">
+              {t("hero.seeWork")}
+              <ArrowDown size={18} strokeWidth={2.2} aria-hidden />
             </a>
-            <a
-              href="https://www.linkedin.com/in/m-hassaan-javed/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-primary transition-colors duration-200"
-            >
-              <Linkedin size={20} />
-            </a>
-            <a
-              href="mailto:hassaanjaved@example.com"
-              className="text-muted-foreground hover:text-primary transition-colors duration-200"
-            >
-              <Mail size={20} />
+            <a href={profile.cv} download className="btn-quiet">
+              <ArrowDownToLine size={18} strokeWidth={2.2} aria-hidden />
+              {t("hero.cv")}
             </a>
           </div>
-        </motion.div>
+
+          <p data-fade className="mt-8 flex items-center gap-3 text-[0.92rem] font-medium text-fg">
+            <span className="live-dot" aria-hidden />
+            {t("hero.status")}
+          </p>
+        </div>
       </div>
     </section>
   );

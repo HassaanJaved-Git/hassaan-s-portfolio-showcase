@@ -1,25 +1,29 @@
-import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { t, useLanguage } from "../i18n";
 
 const NotFound = () => {
   const location = useLocation();
-  const { language } = useLanguage();
+  useLanguage();
 
   useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+    console.error("404: no route for", location.pathname);
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">{t("notFound.message")}</p>
-        <a href="/" className="text-primary underline hover:text-primary/90">
+    <main className="flex min-h-[100svh] items-center bg-ground">
+      <div className="shell">
+        <p className="display text-[clamp(5rem,16vw,11rem)] text-fg/10" aria-hidden>
+          404
+        </p>
+        <h1 className="heading -mt-4 text-[clamp(2rem,4vw,3.25rem)] text-fg">{t("notFound.message")}</h1>
+        <Link to="/" className="btn-primary mt-8">
+          <ArrowLeft size={18} aria-hidden />
           {t("notFound.linkText")}
-        </a>
+        </Link>
       </div>
-    </div>
+    </main>
   );
 };
 
