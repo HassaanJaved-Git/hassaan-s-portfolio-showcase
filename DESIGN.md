@@ -36,6 +36,7 @@ One family, **Schibsted Grotesk** (variable 400–900); Urdu falls back to Noto 
 - Choreography: `sceneState.stage` (0 hero → 4 contact) comes from ScrollTrigger in `pages/Home.tsx`; each section has a pose frame in `Scene.tsx`.
 - Work section: one device per project. Website projects bring the browser forward and send the phone off stage, and vice versa for the app. `sceneState.projectProgress` (scroll through a project's block) scrolls a tall full-page capture inside the browser (`scroll` in `profile.ts`) and steps the phone through the store screenshots (`screens`).
 - Skills section: `activeSkill` slides that plate out toward the viewer and lights it blue.
+- Scrolling: Lenis (`src/lib/smoothScroll.ts`, lerp 0.085) runs on GSAP's ticker so ScrollTrigger and the 3D read one eased position; anchors, route jumps and the mobile-menu lock go through it. Touch keeps native scrolling; reduced motion keeps the browser's own.
 - Motion: one orchestrated hero entrance, then scroll-driven poses, idle float and pointer tilt. `prefers-reduced-motion` (or `?still`) removes float, tilt and entrance; poses snap.
 - Phones: the rig owns the hero, then rises out of frame. Website rows scroll their capture inside a framed image, and the app row shows its three store screens.
 - RTL (Urdu): the rig mirrors to the left.

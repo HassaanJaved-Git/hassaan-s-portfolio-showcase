@@ -9,6 +9,7 @@ import Footer from "../components/Footer";
 import SceneHost from "../three/SceneHost";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { sceneState } from "../three/sceneState";
+import { startSmoothScroll, stopSmoothScroll, scrollToTarget } from "@/lib/smoothScroll";
 
 type SectionId = "top" | "work" | "skills" | "about" | "contact";
 
@@ -44,18 +45,18 @@ const Home = ({ section }: { section?: SectionId }) => {
   useStageScroll(root);
 
   useEffect(() => {
+    startSmoothScroll();
+    return stopSmoothScroll;
+  }, []);
+
+  useEffect(() => {
     if (!section || section === "top") {
-      window.scrollTo({ top: 0 });
+      scrollToTarget(0, true);
       return;
     }
     const el = document.getElementById(section);
     if (el) {
-      const id = window.setTimeout(() => {
-        window.scrollTo({
-          top: el.getBoundingClientRect().top + window.scrollY,
-          behavior: sceneState.reducedMotion ? "auto" : "smooth",
-        });
-      }, 60);
+      const id = window.setTimeout(() => scrollToTarget(el), 60);
       return () => window.clearTimeout(id);
     }
   }, [section]);

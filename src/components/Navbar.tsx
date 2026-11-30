@@ -4,6 +4,7 @@ import { ArrowDownToLine, Menu, X } from "lucide-react";
 import { t, useLanguage, availableLanguages, languageNames } from "../i18n";
 import { profile } from "../data/profile";
 import { cn } from "@/lib/utils";
+import { lockScroll } from "@/lib/smoothScroll";
 
 const links = [
   { key: "nav.work", to: "/projects" },
@@ -50,10 +51,8 @@ const Navbar = () => {
   useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    lockScroll(open);
+    return () => lockScroll(false);
   }, [open]);
 
   return (

@@ -17,7 +17,7 @@ type Frame = { browser: Pose; phone: Pose; stack: Pose };
 const P = (p: V3, r: V3, s = 1): Pose => ({ p, r, s });
 
 // The stack waits below the floor until the skills section calls it up.
-const STACK_AWAY = P([0.6, -5.5, -3], [0.42, -0.62, 0], 0.7);
+const STACK_AWAY = P([0.6, -9, -4], [0.42, -0.62, 0], 0.7);
 
 // Choreography, one frame per page section. Positions are relative to the rig anchor.
 const HERO: Frame = {
